@@ -101,7 +101,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import com.lemon.box.R
-import com.lemon.box.data.announcement.AnnouncementReadStore
 import com.lemon.box.data.db.AppDatabase
 import com.lemon.box.data.download.ChunkDownloader
 import com.lemon.box.data.download.DownloadManager
@@ -122,7 +121,6 @@ import com.lemon.box.data.network.QuarkApi
 import com.lemon.box.data.network.TokenCheck
 import com.lemon.box.data.network.UCApi
 import com.lemon.box.data.network.XunleiApi
-import com.lemon.box.data.network.video.VideoPlatform
 import com.lemon.box.data.prefs.SettingsRepository
 import com.lemon.box.data.update.UpdateChecker
 import com.lemon.box.data.repository.AccountDirectory
@@ -160,14 +158,10 @@ import com.lemon.box.ui.login.UCLoginScreen
 import com.lemon.box.ui.login.XunleiLoginScreen
 import com.lemon.box.ui.login.XunleiVerifyWebViewScreen
 import com.lemon.box.ui.login.XunleiWebLoginScreen
-import com.lemon.box.ui.login.VideoLoginScreen
 import com.lemon.box.ui.navigation.MainTab
 import com.lemon.box.ui.preview.MediaPreviewScreen
 import com.lemon.box.ui.preview.PreviewLauncher
 import com.lemon.box.ui.screens.AboutScreen
-import com.lemon.box.ui.screens.AnnouncementPopupDialog
-import com.lemon.box.ui.screens.AnnouncementScreen
-import com.lemon.box.ui.screens.AnnouncementUnreadBadge
 import com.lemon.box.ui.screens.BookmarkScreen
 import com.lemon.box.ui.screens.DownloadScreen
 import com.lemon.box.ui.screens.DriveScreen
@@ -175,15 +169,12 @@ import com.lemon.box.ui.screens.DownloadEngineScreen
 import com.lemon.box.ui.screens.DownloadSettingsScreen
 import com.lemon.box.ui.screens.LanguageScreen
 import com.lemon.box.ui.screens.LinkOpenScreen
-import com.lemon.box.ui.screens.MultiAccountDownloadScreen
 import com.lemon.box.ui.screens.NetworkUpdateScreen
 import com.lemon.box.ui.screens.OnboardingScreen
 import com.lemon.box.ui.screens.ResolveScreen
 import com.lemon.box.ui.screens.SettingsScreen
-import com.lemon.box.ui.screens.SupportScreen
 import com.lemon.box.ui.screens.ThemeScreen
 import com.lemon.box.ui.screens.UpdateSheet
-import com.lemon.box.ui.viewmodel.AnnouncementViewModel
 import com.lemon.box.ui.viewmodel.BaiduAccountViewModel
 import com.lemon.box.ui.viewmodel.BaiduCloudViewModel
 import com.lemon.box.ui.viewmodel.BookmarkViewModel
@@ -209,7 +200,6 @@ import com.lemon.box.ui.viewmodel.UCCoudViewModel
 import com.lemon.box.ui.viewmodel.UCAccountViewModel
 import com.lemon.box.ui.viewmodel.XunleiAccountViewModel
 import com.lemon.box.ui.viewmodel.XunleiCloudViewModel
-import com.lemon.box.ui.viewmodel.VideoAccountViewModel
 import com.lemon.box.util.AppLinks
 import com.lemon.box.util.AppStrings
 import kotlinx.coroutines.CompletableDeferred
@@ -227,7 +217,6 @@ import com.lemon.box.ui.theme.effectsFast
  * 两处都在本文件里构造（源侧修饰符见 MainScreen 里 themeRowModifier 等，目标侧见 OverlayPage 的调用处）。
  */
 internal const val OVERLAY_KEY_ABOUT = "overlay-about"
-internal const val OVERLAY_KEY_SUPPORT = "overlay-support"
 internal const val OVERLAY_KEY_THEME = "overlay-theme"
 
 /** 收藏页从顶栏图标进入，没有"被点的那一项"，不做共享元素形变（普通淡入即可） */
@@ -236,14 +225,9 @@ internal const val OVERLAY_KEY_BOOKMARKS = "overlay-bookmarks"
 /** Gopeed 引擎页从设置页那一行进入，同样没有共享元素形变（普通淡入即可） */
 internal const val OVERLAY_KEY_GOPEED = "overlay-gopeed"
 
-/** 公告页：源是顶栏那个公告图标（与收藏页同一手法 —— 图标本身当"源"，长成整页） */
-internal const val OVERLAY_KEY_ANNOUNCEMENTS = "overlay-announcements"
 
 /** 链接唤起（深链接注册项）设置页：从设置页那一行进入，整行长成整页 */
 internal const val OVERLAY_KEY_LINK_OPEN = "overlay-link-open"
-
-/** 多账号下载（两个实验性开关）设置页：从设置页那一行进入 */
-internal const val OVERLAY_KEY_MULTI_ACCOUNT = "overlay-multi-account"
 
 /** 语言选择页：从设置页「语言」那一行进入，整行长成整页 */
 internal const val OVERLAY_KEY_LANGUAGE = "overlay-language"
@@ -310,23 +294,14 @@ fun MainScreen(
     var showGuangYaLogin by rememberSaveable { mutableStateOf(false) }
     var showILanzouLogin by rememberSaveable { mutableStateOf(false) }
     var showLanzouLogin by rememberSaveable { mutableStateOf(false) }
-    // 视频平台登录页：null = 不展示；否则为正在登录的平台（枚举是 Serializable，可直接交给 rememberSaveable）
-    var videoLoginPlatform by rememberSaveable { mutableStateOf<VideoPlatform?>(null) }
-    // 本次视频登录是否算「新增账号」（账号弹窗点「添加账号」时为 true，登录后落成新的一行）
-    var videoLoginAsNewAccount by rememberSaveable { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
-    var showSupport by rememberSaveable { mutableStateOf(false) }
     var showTheme by rememberSaveable { mutableStateOf(false) }
     var showLinkOpen by rememberSaveable { mutableStateOf(false) }
-    var showMultiAccountDownload by rememberSaveable { mutableStateOf(false) }
     var showLanguage by rememberSaveable { mutableStateOf(false) }
     var showDownloadSettings by rememberSaveable { mutableStateOf(false) }
     var showNetworkUpdate by rememberSaveable { mutableStateOf(false) }
     var showBookmarks by rememberSaveable { mutableStateOf(false) }
     var showGopeed by rememberSaveable { mutableStateOf(false) }
-    var showAnnouncements by rememberSaveable { mutableStateOf(false) }
-    /** 启动公告弹窗点「查看详情」时带进去的公告 id（null = 从图标进来先看列表） */
-    var announcementDetailId by rememberSaveable { mutableStateOf<String?>(null) }
     val saveableStateHolder = rememberSaveableStateHolder()
 
     val context = LocalContext.current
@@ -346,7 +321,7 @@ fun MainScreen(
     // 最近一次成功拿到的真实 Release：既用于「发现新版本」弹窗，也供设置页的开发调试入口直接预览
     var latestRelease by remember { mutableStateOf<UpdateChecker.Release?>(null) }
     LaunchedEffect(Unit) {
-        when (val result = UpdateChecker.fetchLatestRelease(ThemeController.acceptPrereleaseUpdate)) {
+        when (val result = UpdateChecker.fetchLatestRelease(includePrerelease = false)) {
             is UpdateChecker.CheckResult.Failure -> Unit // 启动检查不打扰用户，失败原因已由 UpdateChecker 打 E 级日志
             is UpdateChecker.CheckResult.Success -> {
                 val release = result.release
@@ -370,7 +345,7 @@ fun MainScreen(
     val checkForUpdate: () -> Unit = {
         scope.launch {
             SnackbarController.show(AppStrings.get(R.string.vm_main_checking_update))
-            when (val result = UpdateChecker.fetchLatestRelease(ThemeController.acceptPrereleaseUpdate)) {
+            when (val result = UpdateChecker.fetchLatestRelease(includePrerelease = false)) {
                 is UpdateChecker.CheckResult.Failure -> SnackbarController.show(
                     AppStrings.get(R.string.vm_main_update_check_failed, result.reason)
                 )
@@ -398,22 +373,6 @@ fun MainScreen(
             SnackbarController.show(AppStrings.get(R.string.vm_main_release_unavailable))
         }
     }
-    /**
-     * 应用内公告：顶栏红点角标 + 启动弹窗。
-     *
-     * 启动检查（[AnnouncementViewModel.checkStartup]）整个会话只跑一次：一次列表请求同时决定
-     * 「角标数字」与「弹窗展示哪一条」—— 有未读的置顶公告就弹它，否则弹最新的一条未读，全读完则不弹。
-     * 失败静默（与上面的更新检查同一口径），用户点进公告页时会再拉一次并把错误显示出来。
-     */
-    val announcementReadStore = remember { AnnouncementReadStore(context) }
-    val announcementViewModel: AnnouncementViewModel = viewModel(
-        factory = AnnouncementViewModel.Factory(announcementReadStore)
-    )
-    val unreadAnnouncementCount by announcementViewModel.unreadCount.collectAsState()
-    val popupAnnouncement by announcementViewModel.popup.collectAsState()
-    LaunchedEffect(Unit) { announcementViewModel.checkStartup() }
-
-
     val api = remember { QuarkApi() }
     val ucApi = remember { UCApi() }
     val xunleiApi = remember { XunleiApi() }
@@ -575,13 +534,6 @@ fun MainScreen(
     val multiAccountViewModel: MultiAccountViewModel = viewModel(
         factory = MultiAccountViewModel.Factory(AccountDirectory(db))
     )
-    // 视频解析账号：账号页「视频解析」区的登录态与账号管理（所有视频平台共用一张表、一个 Cookie）
-    val videoAccountViewModel: VideoAccountViewModel = viewModel(
-        factory = VideoAccountViewModel.Factory(context)
-    )
-    // 视频区需要的两份数据：各平台当前账号（决定「未登录 / 昵称 / 备注」）与全部账号（多账号计数、弹窗列表）
-    val videoLoginState by videoAccountViewModel.loginState.collectAsState()
-    val videoAccounts by videoAccountViewModel.accounts.collectAsState()
     // 各平台「账号是否已登录」流：云盘浏览 VM 在启动期（未登录）init 加载会残留「请先登录…」错误态，
     // 首次登录成功后由 VM 监听该流自动重载根目录（见各 XxxCloudViewModel init）
     val quarkLoginState = remember { repository.observeAccount().map { it != null } }
@@ -1031,26 +983,6 @@ fun MainScreen(
         return
     }
 
-    // 视频平台登录页：全屏覆盖（通用 WebView Cookie 登录页，按 platform 参数化）
-    val videoLoginTarget = videoLoginPlatform
-    if (videoLoginTarget != null) {
-        VideoLoginScreen(
-            platform = videoLoginTarget,
-            viewModel = videoAccountViewModel,
-            newAccount = videoLoginAsNewAccount,
-            onBack = {
-                videoLoginPlatform = null
-                videoLoginAsNewAccount = false
-            },
-            // 保存成功后登录态 Flow 会自动刷新账号页，这里只需关掉登录页
-            onSaved = {
-                videoLoginPlatform = null
-                videoLoginAsNewAccount = false
-            }
-        )
-        return
-    }
-
     // ★ 在线预览页：全屏覆盖，优先级最高。
     //   放在这条 return 链的**最后**：它要盖住所有页面（主界面、各叠加页，甚至正开着的叠加页），
     //   而这里的 return 会让 MainScreen 整棵树（含下面 SharedTransitionLayout 里的叠加页 AnimatedVisibility）
@@ -1069,16 +1001,13 @@ fun MainScreen(
     // 当前叠加页路由（null = 主界面）：容器变换用它当"源/目标"的共享 key
     val overlayRoute = when {
         showAbout -> OVERLAY_KEY_ABOUT
-        showSupport -> OVERLAY_KEY_SUPPORT
         showTheme -> OVERLAY_KEY_THEME
         showLinkOpen -> OVERLAY_KEY_LINK_OPEN
-        showMultiAccountDownload -> OVERLAY_KEY_MULTI_ACCOUNT
         showLanguage -> OVERLAY_KEY_LANGUAGE
         showDownloadSettings -> OVERLAY_KEY_DOWNLOAD_SETTINGS
         showNetworkUpdate -> OVERLAY_KEY_NETWORK_UPDATE
         showBookmarks -> OVERLAY_KEY_BOOKMARKS
         showGopeed -> OVERLAY_KEY_GOPEED
-        showAnnouncements -> OVERLAY_KEY_ANNOUNCEMENTS
         else -> null
     }
     // 正在展示的叠加页路由：打开时更新，关闭时**保留**（退出动画要用它渲染那个页面）
@@ -1133,10 +1062,6 @@ fun MainScreen(
                     rememberSharedContentState(OVERLAY_KEY_ABOUT),
                     animatedVisibilityScope = sourceScope
                 )
-                val supportRowModifier = Modifier.sharedBounds(
-                    rememberSharedContentState(OVERLAY_KEY_SUPPORT),
-                    animatedVisibilityScope = sourceScope
-                )
                 // 「下载引擎」行 → 下载引擎页：和上面三行同样走容器变换（整行长成整页）
                 val engineRowModifier = Modifier.sharedBounds(
                     rememberSharedContentState(OVERLAY_KEY_GOPEED),
@@ -1174,7 +1099,6 @@ fun MainScreen(
                             Text(text = stringResource(currentTab.titleRes))
                         },
                         actions = {
-                            // LemonBox 定制版：移除上游项目的公告入口（其内容来自别人的服务器，含广告/QQ群）。
                             // 解析页标题右上角：收藏网盘链接入口
                             if (currentTab == MainTab.Resolve) {
                                 IconButton(
@@ -1353,31 +1277,6 @@ fun MainScreen(
                                     },
                                     // 更多菜单「清除 Token」：先二次确认再清除
                                     onGitHubClearToken = { showGitHubClearConfirm = true },
-                                    // 视频解析区：登录态 + 账号管理（弹窗里的操作全部落到 VideoAccountViewModel）
-                                    videoLoginState = videoLoginState,
-                                    videoAccounts = videoAccounts,
-                                    onVideoLogin = { platform ->
-                                        // 普通登录：覆盖当前账号那一行，不新增记录
-                                        videoLoginAsNewAccount = false
-                                        videoLoginPlatform = platform
-                                    },
-                                    onVideoAddAccount = { platform ->
-                                        // 先清一次 WebView 登录态：否则登录页会自动检测出旧账号，
-                                        // 「添加账号」加进来的还是同一个账号（与网盘的 prepareAddAccount 同因）
-                                        multiAccountViewModel.prepareAddAccount()
-                                        videoLoginAsNewAccount = true
-                                        videoLoginPlatform = platform
-                                    },
-                                    onVideoSetPrimary = { platform, id ->
-                                        videoAccountViewModel.setPrimary(platform, id)
-                                    },
-                                    onVideoRename = { id, remark ->
-                                        videoAccountViewModel.updateRemark(id, remark)
-                                    },
-                                    onVideoRemove = { id -> videoAccountViewModel.remove(id) },
-                                    onVideoRemoveAll = { platform ->
-                                        videoAccountViewModel.removeAll(platform)
-                                    },
                                     // 顶栏「排序」入口：弹窗、顺序与隐藏开关都由 DriveScreen 渲染
                                     showSortDialog = showDriveSort,
                                     onDismissSortDialog = { showDriveSort = false },
@@ -1396,7 +1295,6 @@ fun MainScreen(
                                     scrollBehavior = scrollBehavior,
                                     themeRowModifier = themeRowModifier,
                                     aboutRowModifier = aboutRowModifier,
-                                    supportRowModifier = supportRowModifier,
                                     engineRowModifier = engineRowModifier,
                                     linkOpenRowModifier = linkOpenRowModifier,
                                     languageRowModifier = languageRowModifier,
@@ -1404,7 +1302,6 @@ fun MainScreen(
                                     networkUpdateRowModifier = networkUpdateRowModifier,
                                     onThemeClick = { showTheme = true },
                                     onAboutClick = { showAbout = true },
-                                    onSupportClick = { showSupport = true },
                                     onGopeedClick = { showGopeed = true },
                                     onLinkOpenClick = { showLinkOpen = true },
                                     onLanguageClick = { showLanguage = true },
@@ -1518,28 +1415,16 @@ fun MainScreen(
                                     showOnboarding = true
                                 }
                             )
-                            OVERLAY_KEY_SUPPORT -> SupportScreen(onBack = { showSupport = false })
                             OVERLAY_KEY_THEME -> ThemeScreen(onBack = { showTheme = false })
                             OVERLAY_KEY_LINK_OPEN -> LinkOpenScreen(onBack = { showLinkOpen = false })
-                            OVERLAY_KEY_MULTI_ACCOUNT -> MultiAccountDownloadScreen(
-                                onBack = { showMultiAccountDownload = false }
-                            )
                             OVERLAY_KEY_LANGUAGE -> LanguageScreen(onBack = { showLanguage = false })
                             OVERLAY_KEY_DOWNLOAD_SETTINGS -> DownloadSettingsScreen(
-                                onBack = { showDownloadSettings = false },
-                                // 「多账号下载」入口透传给下载设置页
-                                onMultiAccountClick = { showMultiAccountDownload = true }
+                                onBack = { showDownloadSettings = false }
                             )
                             OVERLAY_KEY_NETWORK_UPDATE -> NetworkUpdateScreen(
                                 onBack = { showNetworkUpdate = false }
                             )
                             OVERLAY_KEY_GOPEED -> DownloadEngineScreen(onBack = { showGopeed = false })
-                            OVERLAY_KEY_ANNOUNCEMENTS -> AnnouncementScreen(
-                                viewModel = announcementViewModel,
-                                onBack = { showAnnouncements = false },
-                                // 启动弹窗点了「查看详情」就直接落在详情页（列表 ↔ 详情的共享元素在页面内部）
-                                initialDetailId = announcementDetailId
-                            )
                             else -> BookmarkScreen(
                                 viewModel = bookmarkViewModel,
                                 onBack = { showBookmarks = false },
@@ -1625,9 +1510,6 @@ fun MainScreen(
             )
         }
     }
-
-    // LemonBox 定制版：不展示上游项目的公告弹窗（其内容来自别人的服务器）。
-    // 保留状态变量声明与公告页路由，仅为避免连带改动；此处不再弹出。
 
     // GitHub Token 配置弹窗（网盘页入口）：Keystore 加密存储，输入用密码可见性切换
     // 注意：这两个弹窗与更新检查无关，必须在 latestRelease 为 null 时也能弹出

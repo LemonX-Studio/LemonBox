@@ -81,7 +81,6 @@ import android.net.Uri
 import androidx.annotation.DrawableRes
 import com.lemon.box.R
 import com.lemon.box.data.network.SharePlatform
-import com.lemon.box.data.network.video.VideoPlatform
 import com.lemon.box.ui.items.logoRes
 import com.lemon.box.util.AppLinks
 
@@ -262,7 +261,7 @@ private fun InfoCard(icon: ImageVector, title: String, description: String) {
 /** 平台胶囊数据：官方 logo + 名字 */
 private data class PlatformChip(@DrawableRes val logoRes: Int, val name: String)
 
-/** 支持平台卡片：网盘与视频平台各一组，图标用各家官方 logo（见 `PlatformLogos`） */
+/** 支持平台卡片：网盘平台，图标用各家官方 logo（见 `PlatformLogos`） */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlatformCard() {
@@ -270,7 +269,6 @@ private fun PlatformCard() {
     val drives = SharePlatform.entries
         .filter { it != SharePlatform.GITHUB }
         .map { PlatformChip(it.logoRes(), it.displayName) }
-    val videos = VideoPlatform.entries.map { PlatformChip(it.logoRes(), it.displayName) }
 
     SectionCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -284,8 +282,6 @@ private fun PlatformCard() {
         }
         Spacer(modifier = Modifier.height(12.dp))
         PlatformChipGroup(label = stringResource(R.string.vm_about_drives), chips = drives)
-        Spacer(modifier = Modifier.height(12.dp))
-        PlatformChipGroup(label = stringResource(R.string.vm_about_video_parsing), chips = videos)
     }
 }
 
@@ -336,9 +332,7 @@ private fun PlatformChipGroup(label: String, chips: List<PlatformChip>) {
 private fun FeatureCard() {
     val features = listOf(
         stringResource(R.string.vm_about_feature_netdisk_title) to stringResource(R.string.vm_about_feature_netdisk_desc),
-        stringResource(R.string.vm_about_feature_video_title) to stringResource(R.string.vm_about_feature_video_desc),
         stringResource(R.string.vm_about_feature_preview_title) to stringResource(R.string.vm_about_feature_preview_desc),
-        stringResource(R.string.vm_about_feature_mux_title) to stringResource(R.string.vm_about_feature_mux_desc),
         stringResource(R.string.vm_about_feature_download_title) to stringResource(R.string.vm_about_feature_download_desc),
         stringResource(R.string.vm_about_feature_cleanup_title) to stringResource(R.string.vm_about_feature_cleanup_desc),
         stringResource(R.string.vm_about_feature_credentials_title) to stringResource(R.string.vm_about_feature_credentials_desc)

@@ -1033,28 +1033,10 @@ class ResolveViewModel(
      * @param pwd 网盘分享的提取码：仅在回退到网盘流程时透传，视频流程不使用。
      */
     fun startVideoResolve(text: String, pwd: String? = null) {
-        val link = VideoLinkParser.parse(text)
-        val repo = videoParseRepository
-        // 识别不到视频链接 / 未注入视频仓库：退回原有网盘解析（startResolve 内部会先试 GitHub再试网盘）
-        if (link == null || repo == null) {
-            startResolve(text, pwd)
-            return
-        }
-        // 视频结果不涉及网盘会话与凭证，因此**不设置** currentPlatform（那是网盘枚举）。
-        // 需要展示「当前平台」文案时，UI 直接用 result.platform.displayName。
-        viewModelScope.launch {
-            uiState = ResolveUiState.Loading
-            try {
-                val result = repo.parse(link)
-                // 解析成功但内容有降级（如小红书去水印原图不可用、已回退到平台地址）：弹一次非致命提示
-                result.notice.takeIf { it.isNotBlank() }?.let { SnackbarController.show(it) }
-                uiState = ResolveUiState.Video(result)
-            } catch (e: VideoParseException) {
-                uiState = ResolveUiState.Error(e.userMessage())
-            } catch (e: Exception) {
-                uiState = ResolveUiState.Error(AppStrings.get(R.string.rs_parse_failed_retry))
-            }
-        }
+        // LemonBox 定制：移除视频平台解析（抖音/小红书/B站等），统一走网盘/GitHub 分享链接解析。
+        // 保留本方法签名，避免改动 ResolveScreen 的 4 处调用点；内部直接透传给网盘解析入口。
+        // 网盘解析这条主链路（startResolve）完全不动，保证核心能力不受影响。
+        startResolve(text, pwd)
     }
 
     /**

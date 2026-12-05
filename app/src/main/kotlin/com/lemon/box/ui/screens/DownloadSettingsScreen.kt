@@ -103,13 +103,11 @@ import kotlinx.coroutines.withContext
  * 「下载设置」二级页：并发 / 限速 / 重试 / 取链方式 / 后台与通知 等重项都收在这里，
  * 设置主页只保留常用入口，避免主页过长过乱。
  *
- * ★ 「多账号下载」在引擎模式下隐藏；它的入口页由 [onMultiAccountClick] 打开。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DownloadSettingsScreen(
     onBack: () -> Unit,
-    onMultiAccountClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -323,13 +321,6 @@ fun DownloadSettingsScreen(
 
             SectionLabel(stringResource(R.string.section_download_more))
 
-            SettingsItem(
-                icon = Icons.Outlined.SwitchAccount,
-                shape = listGroupShape(ListGroupPos.SINGLE),
-                title = stringResource(R.string.settings_multi_account_download),
-                description = stringResource(R.string.settings_multi_account_download_desc),
-                onClick = onMultiAccountClick
-            )
         }
     }
 

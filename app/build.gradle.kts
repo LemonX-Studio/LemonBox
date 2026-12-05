@@ -53,8 +53,8 @@ android {
         // 原因与实测证据见 Agent.md §3.11，勿降回 23。
         minSdk = 26
         targetSdk = 34
-        versionCode = 32
-        versionName = "3.2.0-full"
+        versionCode = 33
+        versionName = "3.3.0-full"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

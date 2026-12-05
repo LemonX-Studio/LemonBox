@@ -68,7 +68,6 @@ import com.lemon.box.data.update.UpdateChecker
 import com.lemon.box.ui.SnackbarController
 import com.lemon.box.ui.theme.ListGroupGap
 import com.lemon.box.ui.theme.ListGroupPos
-import com.lemon.box.ui.theme.ThemeController
 import com.lemon.box.ui.theme.listGroupShape
 import com.lemon.box.util.AppStrings
 
@@ -139,26 +138,6 @@ fun NetworkUpdateScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             Spacer(modifier = Modifier.height(16.dp))
 
             SectionLabel(stringResource(R.string.section_update))
-
-            SettingsItem(
-                icon = Icons.Outlined.SystemUpdate,
-                shape = listGroupShape(ListGroupPos.SINGLE),
-                title = stringResource(R.string.settings_accept_prerelease),
-                description = stringResource(
-                    if (ThemeController.acceptPrereleaseUpdate) R.string.settings_accept_prerelease_desc_on
-                    else R.string.settings_accept_prerelease_desc_off
-                ),
-                onClick = {
-                    ThemeController.setAcceptPrereleaseUpdate(
-                        context,
-                        !ThemeController.acceptPrereleaseUpdate
-                    )
-                },
-                checked = ThemeController.acceptPrereleaseUpdate,
-                trailing = {
-                    Switch(checked = ThemeController.acceptPrereleaseUpdate, onCheckedChange = null)
-                }
-            )
 
             Spacer(modifier = Modifier.height(24.dp))
 

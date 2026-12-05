@@ -103,7 +103,6 @@ import com.lemon.box.data.network.C139KoulingParser
 import com.lemon.box.data.network.GitHubLinkParser
 import com.lemon.box.data.network.ShareLinkParser
 import com.lemon.box.data.network.SharePlatform
-import com.lemon.box.data.network.video.VideoLinkParser
 import com.lemon.box.ui.SnackbarController
 import com.mikepenz.markdown.m3.Markdown
 import com.lemon.box.ui.components.FileNameText
@@ -212,7 +211,7 @@ fun ResolveScreen(
             text != link &&
             text != ignoredClipboard &&
             (ShareLinkParser.parse(text) != null || GitHubLinkParser.parse(text) != null ||
-                VideoLinkParser.looksLikeVideoLink(text) || C139KoulingParser.parse(text) != null)
+                C139KoulingParser.parse(text) != null)
         ) {
             clipboardSuggestion = text
         }
@@ -385,15 +384,6 @@ fun ResolveScreen(
                     refreshing = viewModel.githubRefreshing
                 )
                 is ResolveUiState.Loading -> LoadingContent()
-                // 视频解析结果：顶部返回与 Detail 一致（回到输入页，输入框内容保留）
-                is ResolveUiState.Video -> VideoResultSection(
-                    result = s.result,
-                    onDownloadMedia = { viewModel.downloadVideoMedia(it) },
-                    onDownloadAudio = { viewModel.downloadVideoAudio(it) },
-                    onDownloadAll = { viewModel.downloadAllVideoMedia() },
-                    onDownloadSelected = { viewModel.downloadVideoMedias(it) },
-                    onBack = { viewModel.backToInput() }
-                )
                 else -> ResolveInputContent(
                     viewModel = viewModel,
                     scrollBehavior = scrollBehavior,
@@ -457,16 +447,13 @@ fun ResolveScreen(
                 val shareParsed = ShareLinkParser.parse(suggestion)
                 val c139Parsed = C139KoulingParser.parse(suggestion)
                 val githubParsed = GitHubLinkParser.parse(suggestion)
-                val videoParsed = VideoLinkParser.parse(suggestion)
                 val platformName = when {
-                    videoParsed != null -> videoParsed.platform.displayName
                     githubParsed != null -> "GitHub"
                     shareParsed != null -> shareParsed.platform.displayName
                     c139Parsed != null -> SharePlatform.C139.displayName
                     else -> stringResource(R.string.rs_platform_generic)
                 }
                 val platformLogo = when {
-                    videoParsed != null -> videoParsed.platform.logoRes()
                     githubParsed != null -> SharePlatform.GITHUB.logoRes()
                     shareParsed != null -> shareParsed.platform.logoRes()
                     c139Parsed != null -> SharePlatform.C139.logoRes()

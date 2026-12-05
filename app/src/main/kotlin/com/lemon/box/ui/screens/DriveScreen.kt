@@ -101,11 +101,8 @@ import com.lemon.box.data.db.Pan123AccountEntity
 import com.lemon.box.data.db.QuarkAccountEntity
 import com.lemon.box.data.db.UCAccountEntity
 import com.lemon.box.data.db.XunleiAccountEntity
-import com.lemon.box.data.db.VideoAccountEntity
 import com.lemon.box.data.download.DownloadPlatform
 import com.lemon.box.data.network.model.QuotaInfo
-import com.lemon.box.data.network.video.VideoParsers
-import com.lemon.box.data.network.video.VideoPlatform
 import com.lemon.box.data.prefs.SettingsRepository
 import com.lemon.box.ui.viewmodel.BaiduCloudViewModel
 import com.lemon.box.ui.viewmodel.C139CloudViewModel
@@ -163,7 +160,7 @@ private fun sheetAction(enabled: Boolean, open: () -> Unit): (() -> Unit)? =
 /**
  * 账号页（原「网盘」页）：
  * - 上半区「网盘账号」：夸克未登录点击进入登录页；已登录时副标题显示昵称，点击弹出账号信息底部弹窗；
- * - 下半区「视频解析」：列出全部视频平台的登录态（见 [VideoAccountSection]），需要登录的平台可登录 / 管理账号。
+ * - LemonBox 定制：已移除「视频解析」区，本页只保留网盘 / GitHub 账号管理。
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -225,19 +222,6 @@ fun DriveScreen(
     onGitHubBrowseHome: () -> Unit = {},
     /** 「更多」菜单中清除 Token（二次确认后回调） */
     onGitHubClearToken: () -> Unit = {},
-    /** 视频平台登录态（platform → 当前账号）：驱动「视频解析」区的状态与右侧按钮 */
-    videoLoginState: Map<VideoPlatform, VideoAccountEntity> = emptyMap(),
-    /** 全部平台的视频账号：用于「共 N 个账号」统计与账号弹窗列表 */
-    videoAccounts: List<VideoAccountEntity> = emptyList(),
-    /** 需要登录的视频平台点「登录」：上层打开该平台的登录页（普通登录，覆盖当前账号） */
-    onVideoLogin: (VideoPlatform) -> Unit = {},
-    /** 视频账号弹窗「添加账号」：上层打开登录页并让它落成新的一行 */
-    onVideoAddAccount: (VideoPlatform) -> Unit = {},
-    /** 视频账号弹窗操作：设为主账号 / 改备注 / 退出该账号 / 退出该平台全部账号 */
-    onVideoSetPrimary: (VideoPlatform, String) -> Unit = { _, _ -> },
-    onVideoRename: (String, String) -> Unit = { _, _ -> },
-    onVideoRemove: (String) -> Unit = {},
-    onVideoRemoveAll: (VideoPlatform) -> Unit = {},
     /** 顶栏「排序」弹窗是否打开 —— 按钮画在全局顶栏（MainScreen），状态由上层持有 */
     showSortDialog: Boolean = false,
     /** 关闭顶栏「排序」弹窗 */
@@ -258,8 +242,6 @@ fun DriveScreen(
     var showLanzouSheet by remember { mutableStateOf(false) }
     // GitHub 卡片「更多」菜单（浏览主页 / 配置 Token / 清除 Token）
     var showGitHubSheet by remember { mutableStateOf(false) }
-    // 视频平台账号弹窗：需要登录且已登录的平台点「管理」时记录平台（null = 不展示）
-    var showVideoSheet by remember { mutableStateOf<VideoPlatform?>(null) }
     // 夸克云盘浏览：网盘 Tab 内切换（非全屏），切 Tab 再回来仍保留
     var showCloud by rememberSaveable { mutableStateOf(false) }
     // UC 网盘云盘浏览：网盘 Tab 内切换（非全屏）
@@ -531,17 +513,11 @@ fun DriveScreen(
     } else {
         0
     }
-    // 视频解析区共用同一个「隐藏未登录」开关：需要登录且还没登录的平台会被藏起来；
-    // 免登录平台不藏（藏了等于把可用功能删掉），所以这里也只统计 needsLogin 的。
-    val hiddenVideoCount = if (hideUnloggedDrives) {
-        VideoParsers.supportedPlatforms.count { it.needsLogin && videoLoginState[it] == null }
+    val hiddenHint = if (hiddenUnloggedCount > 0) {
+        stringResource(R.string.csb_drive_hidden_drives_count, hiddenUnloggedCount)
     } else {
-        0
+        ""
     }
-    val hiddenHint = listOfNotNull(
-        hiddenUnloggedCount.takeIf { it > 0 }?.let { stringResource(R.string.csb_drive_hidden_drives_count, it) },
-        hiddenVideoCount.takeIf { it > 0 }?.let { stringResource(R.string.csb_drive_hidden_videos_count, it) }
-    ).joinToString("、")
 
     // 进入网盘页加载空间详情（仅已登录平台）
     LaunchedEffect(Unit) {
@@ -683,19 +659,6 @@ fun DriveScreen(
                             modifier = Modifier.padding(horizontal = 4.dp)
                         )
                     }
-                }
-                // 视频解析：平台列表与登录态全部由 VideoAccountSection 自己呈现，这里只透传数据与回调
-                item(key = "video_section_label") {
-                    AccountSectionLabel(stringResource(R.string.csb_drive_section_video))
-                }
-                item(key = "video_section") {
-                    VideoAccountSection(
-                        loginState = videoLoginState,
-                        accounts = videoAccounts,
-                        onLogin = onVideoLogin,
-                        onManage = { showVideoSheet = it },
-                        hideUnlogged = hideUnloggedDrives
-                    )
                 }
             }
             }
@@ -842,20 +805,6 @@ fun DriveScreen(
         )
     }
 
-    // 视频平台账号弹窗：需要登录且已登录的平台点「管理」打开
-    showVideoSheet?.let { platform ->
-        VideoAccountSheet(
-            platform = platform,
-            accounts = videoAccounts.filter { it.platform == platform.name },
-            onSetPrimary = { onVideoSetPrimary(platform, it) },
-            onRename = onVideoRename,
-            onRemove = onVideoRemove,
-            onRemoveAll = { onVideoRemoveAll(platform) },
-            onAddAccount = { onVideoAddAccount(platform) },
-            onDismiss = { showVideoSheet = null }
-        )
-    }
-
     // GitHub 卡片「更多」菜单：浏览我的主页 / 配置 Token / 清除 Token（清除由上层做二次确认）
     if (showGitHubSheet) {
         val sheetState = rememberModalBottomSheetState()
@@ -986,8 +935,7 @@ private fun DriveAccountCardContent(
         // 品牌图标：**按 Logo 自身形状原样画**（不裁圆、不垫底色）——这些图标有的是带底色的圆角
         // 方块、有的是透明底图形，统一裁形会裁掉前者的边、给后者糊一圈假底色。
         // 未登录整体压暗，替代原来靠圆形底色区分登录态的做法。
-        // ★ 尺寸 40dp = 同一页里视频平台图标的大小（见 VideoAccountSection）：两组混在一页里，
-        //   48dp 会让「网盘」这组明显比「视频」那组大一圈（用户反馈「网盘图标有点大了」）。
+        // ★ 尺寸 40dp：账号卡片图标统一尺寸。
         val logoRes = drivePlatformLogoRes(account.id)
         if (logoRes != null) {
             Image(
