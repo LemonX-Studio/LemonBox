@@ -34,6 +34,8 @@ import com.lemon.box.data.db.GuangYaAccountEntity
 import com.lemon.box.data.db.ILanzouAccountDao
 import com.lemon.box.data.db.ILanzouAccountEntity
 import com.lemon.box.data.db.LanzouAccountDao
+import com.lemon.box.data.db.WeiyunAccountDao
+import com.lemon.box.data.db.WeiyunAccountEntity
 import com.lemon.box.data.db.LanzouAccountEntity
 import com.lemon.box.data.db.Pan115AccountDao
 import com.lemon.box.data.db.Pan115AccountEntity
@@ -75,6 +77,7 @@ class AuthBackupManager(
     private val guangyaDao: GuangYaAccountDao,
     private val ilanzouDao: ILanzouAccountDao,
     private val lanzouDao: LanzouAccountDao,
+    private val weiyunDao: WeiyunAccountDao,
     private val videoAccountDao: VideoAccountDao
 ) {
 
@@ -210,6 +213,15 @@ class AuthBackupManager(
             if (!onlyLoggedIn || a.cookie.isNotBlank()) accounts.put(
                 JSONObject()
                     .put("platform", "lanzou")
+                    .put("cookie", a.cookie)
+                    .put("nickname", a.nickname)
+                    .put("updatedAt", a.updatedAt)
+            )
+        }
+        weiyunDao.getAccount()?.let { a ->
+            if (!onlyLoggedIn || a.cookie.isNotBlank()) accounts.put(
+                JSONObject()
+                    .put("platform", "weiyun")
                     .put("cookie", a.cookie)
                     .put("nickname", a.nickname)
                     .put("updatedAt", a.updatedAt)
@@ -419,6 +431,18 @@ class AuthBackupManager(
                         lanzouDao.upsert(
                             LanzouAccountEntity(
                                 id = "lanzou", cookie = c,
+                                nickname = obj.optString("nickname"),
+                                updatedAt = obj.optLong("updatedAt", System.currentTimeMillis())
+                            )
+                        ); count++
+                    }
+                }
+                "weiyun" -> {
+                    val c = obj.optString("cookie")
+                    if (c.isNotBlank()) {
+                        weiyunDao.upsert(
+                            WeiyunAccountEntity(
+                                id = "weiyun", cookie = c,
                                 nickname = obj.optString("nickname"),
                                 updatedAt = obj.optLong("updatedAt", System.currentTimeMillis())
                             )

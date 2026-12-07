@@ -233,6 +233,7 @@
     <string name="platform_guangya">光鴨雲盤</string>
     <string name="platform_ilanzou">藍奏雲優享版</string>
     <string name="platform_lanzou">藍奏雲</string>
+    <string name="platform_weiyun">騰訊微雲</string>
     <string name="platform_github">GitHub</string>
     <string name="snack_no_browser_link_copied">未找到可用的瀏覽器，已複製連結</string>
     <string name="snack_gopeed_dir_updated">Gopeed 下載目錄已更新：%1$s</string>

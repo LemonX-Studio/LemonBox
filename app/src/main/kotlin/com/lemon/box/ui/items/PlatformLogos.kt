@@ -60,6 +60,7 @@ fun SharePlatform.logoRes(): Int = when (this) {
     SharePlatform.GUANGYA -> R.drawable.logo_guangya
     SharePlatform.ILANZOU -> R.drawable.logo_ilanzou
     SharePlatform.LANZOU -> R.drawable.logo_lanzou
+    SharePlatform.WEIYUN -> R.drawable.logo_weiyun
     SharePlatform.GITHUB -> R.drawable.logo_github
 }
 

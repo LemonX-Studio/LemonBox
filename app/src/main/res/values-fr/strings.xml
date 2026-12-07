@@ -233,6 +233,7 @@
     <string name="platform_guangya">Guangya Cloud</string>
     <string name="platform_ilanzou">Lanzou Cloud Premium</string>
     <string name="platform_lanzou">Lanzou Cloud</string>
+    <string name="platform_weiyun">Tencent Weiyun</string>
     <string name="platform_github">GitHub</string>
     <string name="snack_no_browser_link_copied">Aucun navigateur disponible ; lien copié</string>
     <string name="snack_gopeed_dir_updated">Dossier de téléchargement Gopeed mis à jour : %1$s</string>

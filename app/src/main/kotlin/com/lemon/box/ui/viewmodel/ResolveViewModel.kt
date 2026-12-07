@@ -84,6 +84,8 @@ import com.lemon.box.data.repository.QuarkResolveRepository
 import com.lemon.box.data.repository.ShareResolveRepository
 import com.lemon.box.data.repository.UCAccountRepository
 import com.lemon.box.data.repository.UCResolveRepository
+import com.lemon.box.data.repository.WeiyunResolveRepository
+import com.lemon.box.data.network.WeiyunConstants
 import com.lemon.box.data.repository.XunleiAccountRepository
 import com.lemon.box.data.repository.XunleiResolveRepository
 import com.lemon.box.data.repository.VideoParseRepository
@@ -136,6 +138,7 @@ class ResolveViewModel(
     private val ilanzouResolveRepository: ILanzouResolveRepository,
     private val lanzouAccountRepository: LanzouAccountRepository,
     private val lanzouResolveRepository: LanzouResolveRepository,
+    private val weiyunResolveRepository: WeiyunResolveRepository,
     private val downloadManager: DownloadManager,
     private val bookmarkDao: BookmarkDao,
     /** GitHub 解析器实例（null 表示未启用 GitHub 平台） */
@@ -918,6 +921,7 @@ class ResolveViewModel(
         SharePlatform.PAN123 -> pan123AccountRepository.getAccount()?.accessToken
         SharePlatform.PAN115 -> pan115AccountRepository.getAccount()?.cookie
         SharePlatform.GUANGYA -> guangyaAccountRepository.ensureAccessToken()
+        SharePlatform.WEIYUN -> null
         SharePlatform.ILANZOU -> ilanzouAccountRepository.getAccount()?.appToken
         SharePlatform.LANZOU -> lanzouAccountRepository.getAccount()?.cookie
         SharePlatform.GITHUB -> null
@@ -993,6 +997,7 @@ class ResolveViewModel(
         SharePlatform.GUANGYA -> guangyaResolveRepository
         SharePlatform.ILANZOU -> ilanzouResolveRepository
         SharePlatform.LANZOU -> lanzouResolveRepository
+        SharePlatform.WEIYUN -> weiyunResolveRepository
         else -> resolveRepository
     }
 
@@ -1004,6 +1009,7 @@ class ResolveViewModel(
         SharePlatform.PAN123 -> "0"
         SharePlatform.PAN115 -> Pan115Constants.ROOT_CID
         SharePlatform.GUANGYA -> ""
+        SharePlatform.WEIYUN -> ""
         SharePlatform.ILANZOU -> ""
         SharePlatform.LANZOU -> ""
         SharePlatform.GITHUB -> "github:root"
@@ -1020,6 +1026,7 @@ class ResolveViewModel(
         SharePlatform.GUANGYA -> AppStrings.get(R.string.rs_platform_guangya)
         SharePlatform.ILANZOU -> AppStrings.get(R.string.rs_platform_ilanzou)
         SharePlatform.LANZOU -> AppStrings.get(R.string.rs_platform_lanzou)
+        SharePlatform.WEIYUN -> AppStrings.get(R.string.rs_platform_weiyun)
         SharePlatform.GITHUB -> "GitHub"
         else -> AppStrings.get(R.string.rs_platform_quark)
     }
@@ -1909,6 +1916,7 @@ class ResolveViewModel(
         currentPlatform == SharePlatform.QUARK ||
             currentPlatform == SharePlatform.UC ||
             currentPlatform == SharePlatform.GUANGYA ||
+            currentPlatform == SharePlatform.WEIYUN ||
             currentPlatform == SharePlatform.ILANZOU ||
             currentPlatform == SharePlatform.LANZOU
 
@@ -2170,6 +2178,12 @@ class ResolveViewModel(
                 "User-Agent" to GuangYaConstants.WEB_UA,
                 "Referer" to GuangYaConstants.DOWNLOAD_REFERER
             )
+            // 腾讯微云：直链在 *.weiyun.com CDN，校验 Referer；大文件服务端下发 FTN5K（已放在 guestCookie）
+            SharePlatform.WEIYUN -> buildMap {
+                put("User-Agent", WeiyunConstants.USER_AGENT)
+                put("Referer", "${WeiyunConstants.BASE_URL}/")
+                if (guestCookie.isNotBlank()) put("Cookie", guestCookie)
+            }
             // 蓝奏优享直链为 CDN 地址，下载带 UA + Referer + Origin，不带 Cookie（文档 §4.1）
             SharePlatform.ILANZOU -> mapOf(
                 "User-Agent" to ILanzouConstants.WEB_UA,
@@ -2371,6 +2385,7 @@ class ResolveViewModel(
         private val ilanzouResolveRepository: ILanzouResolveRepository,
         private val lanzouAccountRepository: LanzouAccountRepository,
         private val lanzouResolveRepository: LanzouResolveRepository,
+        private val weiyunResolveRepository: WeiyunResolveRepository,
         private val downloadManager: DownloadManager,
         private val bookmarkDao: BookmarkDao,
         private val githubApi: GitHubApi? = null,
@@ -2395,6 +2410,7 @@ class ResolveViewModel(
                 guangyaAccountRepository, guangyaResolveRepository,
                 ilanzouAccountRepository, ilanzouResolveRepository,
                 lanzouAccountRepository, lanzouResolveRepository,
+                weiyunResolveRepository,
                 downloadManager,
                 bookmarkDao,
                 githubApi,

@@ -16,6 +16,8 @@
     <string name="csb_drive_avatar_guangya">光</string>
     <string name="csb_drive_avatar_ilanzou">蓝优</string>
     <string name="csb_drive_avatar_lanzou">蓝</string>
+    <string name="csb_drive_name_weiyun">腾讯微云</string>
+    <string name="csb_drive_avatar_weiyun">微</string>
     <string name="csb_drive_github_configured">已配置 Token</string>
     <string name="csb_drive_github_config_prompt">点击配置 Token</string>
     <string name="csb_drive_hidden_drives_count">%1$d 个未登录的网盘</string>

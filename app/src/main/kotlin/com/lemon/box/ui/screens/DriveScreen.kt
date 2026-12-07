@@ -96,6 +96,7 @@ import com.lemon.box.data.db.C139AccountEntity
 import com.lemon.box.data.db.GuangYaAccountEntity
 import com.lemon.box.data.db.ILanzouAccountEntity
 import com.lemon.box.data.db.LanzouAccountEntity
+import com.lemon.box.data.db.WeiyunAccountEntity
 import com.lemon.box.data.db.Pan115AccountEntity
 import com.lemon.box.data.db.Pan123AccountEntity
 import com.lemon.box.data.db.QuarkAccountEntity
@@ -110,6 +111,7 @@ import com.lemon.box.ui.viewmodel.DriveQuotaViewModel
 import com.lemon.box.ui.viewmodel.GuangYaCloudViewModel
 import com.lemon.box.ui.viewmodel.ILanzouCloudViewModel
 import com.lemon.box.ui.viewmodel.LanzouCloudViewModel
+import com.lemon.box.ui.viewmodel.WeiyunCloudViewModel
 import com.lemon.box.ui.viewmodel.MultiAccountViewModel
 import com.lemon.box.ui.viewmodel.Pan115CloudViewModel
 import com.lemon.box.ui.viewmodel.Pan123CloudViewModel
@@ -176,6 +178,7 @@ fun DriveScreen(
     guangyaAccount: GuangYaAccountEntity?,
     ilanzouAccount: ILanzouAccountEntity?,
     lanzouAccount: LanzouAccountEntity?,
+    weiyunAccount: WeiyunAccountEntity?,
     /** 夸克云盘浏览 ViewModel（网盘 Tab 内切换展示，非全屏） */
     quarkCloudViewModel: QuarkCloudViewModel,
     /** UC 网盘云盘浏览 ViewModel */
@@ -196,6 +199,8 @@ fun DriveScreen(
     ilanzouCloudViewModel: ILanzouCloudViewModel,
     /** 蓝奏云浏览 ViewModel */
     lanzouCloudViewModel: LanzouCloudViewModel,
+    /** 腾讯微云浏览 ViewModel */
+    weiyunCloudViewModel: WeiyunCloudViewModel,
     /** 网盘空间详情 ViewModel（顶部空间总览） */
     driveQuotaViewModel: DriveQuotaViewModel,
     /** 多账号（列表 / 设主账号 / 改备注 / 退出）：10 个平台的账号弹窗共用 */
@@ -214,6 +219,7 @@ fun DriveScreen(
     onGuangYaLogin: () -> Unit,
     onILanzouLogin: () -> Unit,
     onLanzouLogin: () -> Unit,
+    onWeiyunLogin: () -> Unit,
     /** 是否已配置 GitHub Token（控制 GitHub 卡片副标题与登录态样式） */
     githubHasToken: Boolean = false,
     /** 点击 GitHub 卡片：已配置 Token 时进入「我的主页」（账号仓库浏览）；未配置时打开 Token 管理弹窗 */
@@ -262,6 +268,8 @@ fun DriveScreen(
     var showILanzouCloud by rememberSaveable { mutableStateOf(false) }
     // 蓝奏云浏览：网盘 Tab 内切换（非全屏）
     var showLanzouCloud by rememberSaveable { mutableStateOf(false) }
+    var showWeiyunCloud by rememberSaveable { mutableStateOf(false) }
+    var showWeiyunSheet by rememberSaveable { mutableStateOf(false) }
 
     // 网盘账号列表的滚动状态（与 show*Cloud 同在 DriveScreen 生命周期内；AnimatedContent 切页不会丢）
     val accountListState = rememberLazyListState()
@@ -343,6 +351,13 @@ fun DriveScreen(
         description = lanzouAccount?.nickname?.let { maskAccount(it) } ?: stringResource(R.string.csb_drive_desc_login),
         avatarText = stringResource(R.string.csb_drive_avatar_lanzou),
         isLoggedIn = lanzouAccount != null
+    )
+    val weiyun = DriveAccount(
+        id = "weiyun",
+        name = stringResource(R.string.csb_drive_name_weiyun),
+        description = weiyunAccount?.nickname?.let { maskAccount(it) } ?: stringResource(R.string.csb_drive_desc_login),
+        avatarText = stringResource(R.string.csb_drive_avatar_weiyun),
+        isLoggedIn = weiyunAccount != null
     )
     // GitHub：把 GitHub 当网盘浏览下载；此处仅做 Token 管理（提升 API 限额），浏览入口在解析页
     val github = DriveAccount(
@@ -488,6 +503,18 @@ fun DriveScreen(
             onMoreClick = sheetAction(lanzou.isLoggedIn) { showLanzouSheet = true }
         ),
         DriveAccountItem(
+            account = weiyun,
+            quota = null,
+            onClick = {
+                if (weiyun.isLoggedIn) {
+                    showWeiyunCloud = true
+                } else {
+                    onWeiyunLogin()
+                }
+            },
+            onMoreClick = sheetAction(weiyun.isLoggedIn) { showWeiyunSheet = true }
+        ),
+        DriveAccountItem(
             account = github,
             quota = null,
             onClick = if (githubHasToken) onGitHubBrowseHome else onGitHubTokenClick,
@@ -539,6 +566,7 @@ fun DriveScreen(
         showGuangYaCloud -> 8
         showILanzouCloud -> 9
         showLanzouCloud -> 10
+        showWeiyunCloud -> 11
         else -> 0
     }
     LaunchedEffect(drivePage) { onSubPageChange(drivePage != 0) }
@@ -611,6 +639,12 @@ fun DriveScreen(
             viewModel = lanzouCloudViewModel,
             scrollBehavior = scrollBehavior,
             onExit = { showLanzouCloud = false },
+            onDownloadStarted = onDownloadStarted
+        )
+        11 -> WeiyunCloudScreen(
+            viewModel = weiyunCloudViewModel,
+            scrollBehavior = scrollBehavior,
+            onExit = { showWeiyunCloud = false },
             onDownloadStarted = onDownloadStarted
         )
             else -> PullToRefreshBox(
@@ -802,6 +836,19 @@ fun DriveScreen(
             onRemove = { multiAccountViewModel.remove(DownloadPlatform.LANZOU, it) },
             onAddAccount = { onAddAccount(DownloadPlatform.LANZOU) },
             onDismiss = { showLanzouSheet = false }
+        )
+    }
+    // 已登录腾讯微云
+    val weiyunAccounts by multiAccountViewModel.accountsOf(DownloadPlatform.WEIYUN).collectAsState()
+    if (showWeiyunSheet && weiyunAccount != null) {
+        WeiyunAccountSheet(
+            account = weiyunAccount,
+            accounts = weiyunAccounts,
+            onSetPrimary = { multiAccountViewModel.setPrimary(DownloadPlatform.WEIYUN, it) },
+            onRename = { id, remark -> multiAccountViewModel.rename(DownloadPlatform.WEIYUN, id, remark) },
+            onRemove = { multiAccountViewModel.remove(DownloadPlatform.WEIYUN, it) },
+            onAddAccount = { onAddAccount(DownloadPlatform.WEIYUN) },
+            onDismiss = { showWeiyunSheet = false }
         )
     }
 

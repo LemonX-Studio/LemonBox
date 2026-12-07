@@ -48,6 +48,8 @@
     <string name="vc_login_required_pan123">先に 123 クラウドにログインしてください</string>
     <string name="vc_login_required_pan123_spaced">先に 123 クラウドにログインしてください</string>
     <string name="vc_login_required_guangya">先に光鴨ドライブにログインしてください</string>
+    <string name="vc_login_required_weiyun">先にテンセントWeiyunにログインしてください</string>
+    <string name="vc_weiyun_session_expired">Weiyunログインの有効期限が切れました</string>
     <string name="vc_login_required_lanzou">先に藍奏クラウドにログインしてください</string>
     <string name="vc_login_required_ilanzou">先に藍奏クラウド優享版にログインしてください</string>
     <string name="vc_login_required_pan115">先に 115 ドライブにログインしてください</string>

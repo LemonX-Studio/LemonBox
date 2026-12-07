@@ -48,6 +48,8 @@
     <string name="vc_login_required_pan123">请先登录123云盘</string>
     <string name="vc_login_required_pan123_spaced">请先登录 123 云盘</string>
     <string name="vc_login_required_guangya">请先登录光鸭云盘</string>
+    <string name="vc_login_required_weiyun">请先登录腾讯微云</string>
+    <string name="vc_weiyun_session_expired">微云登录已失效，请重新登录</string>
     <string name="vc_login_required_lanzou">请先登录蓝奏云</string>
     <string name="vc_login_required_ilanzou">请先登录蓝奏云优享版</string>
     <string name="vc_login_required_pan115">请先登录115网盘</string>

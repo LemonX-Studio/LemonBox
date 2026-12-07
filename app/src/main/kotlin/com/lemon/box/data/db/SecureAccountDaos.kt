@@ -249,6 +249,29 @@ internal object SecureAccountDaos {
         override suspend fun clear() = raw.clear()
     }
 
+    fun weiyun(raw: WeiyunAccountDao, cipher: CredentialCipher): WeiyunAccountDao = object : WeiyunAccountDao {
+        override fun observeAccount(): Flow<WeiyunAccountEntity?> = raw.observeAccount().map { value ->
+            // 单条失败只让这次 emit 为 null，**不能让 Flow 终止**（见 decryptOrNull）
+            value?.let { decryptOrNull { decryptWeiyun(raw, cipher, it) } }
+        }.catch { emit(null) }
+        override suspend fun upsert(account: WeiyunAccountEntity) = raw.upsert(account)
+        override suspend fun getAccount(): WeiyunAccountEntity? = decryptOrNull {
+            raw.getAccount()?.let { decryptWeiyun(raw, cipher, it) }
+        }
+        override fun observeAccounts(): Flow<List<WeiyunAccountEntity>> = raw.observeAccounts().map { list ->
+            // 逐条兜住：坏的这一条跳过，同平台其他账号照常显示，也不能让 Flow 终止（见 decryptOrNull）
+            list.mapNotNull { decryptOrNull { decryptWeiyun(raw, cipher, it) } }
+        }.catch { emit(emptyList()) }
+        override suspend fun getAccounts(): List<WeiyunAccountEntity> = decryptOrNull {
+            // ★ 逐行兜住：多账号下某一条读不出来只跳过那一条，不能把同平台其他账号一起丢掉
+            raw.getAccounts().mapNotNull { decryptOrNull { decryptWeiyun(raw, cipher, it) } }
+        } ?: emptyList()
+        override suspend fun setPrimary(id: String) = raw.setPrimary(id)
+        override suspend fun updateRemark(id: String, remark: String) = raw.updateRemark(id, remark)
+        override suspend fun deleteById(id: String) = raw.deleteById(id)
+        override suspend fun clear() = raw.clear()
+    }
+
     fun xunlei(raw: XunleiAccountDao, cipher: CredentialCipher): XunleiAccountDao = object : XunleiAccountDao {
         override fun observeAccount(): Flow<XunleiAccountEntity?> = raw.observeAccount().map { value ->
             // 单条失败只让这次 emit 为 null，**不能让 Flow 终止**（见 decryptOrNull）
@@ -306,6 +329,13 @@ internal object SecureAccountDaos {
     private suspend fun decryptLanzou(raw: LanzouAccountDao, cipher: CredentialCipher, stored: LanzouAccountEntity): LanzouAccountEntity =
         withContext(Dispatchers.IO) {
             val plain = stored.copy(cookie = cipher.decrypt(stored.cookie, "lanzou.cookie"))
+            if (cipher.isEncrypted(stored.cookie)) raw.upsert(plain)
+            plain
+        }
+
+    private suspend fun decryptWeiyun(raw: WeiyunAccountDao, cipher: CredentialCipher, stored: WeiyunAccountEntity): WeiyunAccountEntity =
+        withContext(Dispatchers.IO) {
+            val plain = stored.copy(cookie = cipher.decrypt(stored.cookie, "weiyun.cookie"))
             if (cipher.isEncrypted(stored.cookie)) raw.upsert(plain)
             plain
         }

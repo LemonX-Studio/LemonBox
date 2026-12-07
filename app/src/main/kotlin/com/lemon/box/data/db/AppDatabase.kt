@@ -29,8 +29,8 @@ import com.lemon.box.data.security.PlaintextCredentialCipher
 import com.lemon.box.util.DiagnosticLog
 
 @Database(
-    entities = [QuarkAccountEntity::class, DownloadTaskEntity::class, UCAccountEntity::class, XunleiAccountEntity::class, BaiduAccountEntity::class, C139AccountEntity::class, Pan123AccountEntity::class, Pan115AccountEntity::class, GuangYaAccountEntity::class, ILanzouAccountEntity::class, LanzouAccountEntity::class, BookmarkEntity::class, VideoAccountEntity::class],
-    version = 24,
+    entities = [QuarkAccountEntity::class, DownloadTaskEntity::class, UCAccountEntity::class, XunleiAccountEntity::class, BaiduAccountEntity::class, C139AccountEntity::class, Pan123AccountEntity::class, Pan115AccountEntity::class, GuangYaAccountEntity::class, ILanzouAccountEntity::class, LanzouAccountEntity::class, WeiyunAccountEntity::class, BookmarkEntity::class, VideoAccountEntity::class],
+    version = 25,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -57,6 +57,8 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun rawLanzouAccountDao(): LanzouAccountDao
 
+    abstract fun rawWeiyunAccountDao(): WeiyunAccountDao
+
     abstract fun bookmarkDao(): BookmarkDao
 
     /** 视频解析账号：原始 DAO（未解密包装），对外请用 [videoAccountDao] */
@@ -74,6 +76,7 @@ abstract class AppDatabase : RoomDatabase() {
     fun guangyaAccountDao(): GuangYaAccountDao = SecureAccountDaos.guangya(rawGuangYaAccountDao(), credentialCipher)
     fun ilanzouAccountDao(): ILanzouAccountDao = SecureAccountDaos.ilanzou(rawILanzouAccountDao(), credentialCipher)
     fun lanzouAccountDao(): LanzouAccountDao = SecureAccountDaos.lanzou(rawLanzouAccountDao(), credentialCipher)
+    fun weiyunAccountDao(): WeiyunAccountDao = SecureAccountDaos.weiyun(rawWeiyunAccountDao(), credentialCipher)
 
     /** 视频解析账号：与网盘凭证同一套读写口径（明文落库 + 旧密文兼容读取） */
     fun videoAccountDao(): VideoAccountDao = SecureAccountDaos.videoAccount(rawVideoAccountDao(), credentialCipher)
@@ -104,7 +107,8 @@ abstract class AppDatabase : RoomDatabase() {
                         MIGRATION_20_21,
                         MIGRATION_21_22,
                         MIGRATION_22_23,
-                        MIGRATION_23_24
+                        MIGRATION_23_24,
+                        MIGRATION_24_25
                     )
                     // 早期开发版（1-8）无可靠 schema；从 v9 起必须保留凭证和下载任务
                     .fallbackToDestructiveMigrationFrom(1, 2, 3, 4, 5, 6, 7, 8)
@@ -366,6 +370,13 @@ abstract class AppDatabase : RoomDatabase() {
         private val MIGRATION_23_24 = object : Migration(23, 24) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE `download_task` ADD COLUMN `audioOnly` INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
+        /** v25：新增腾讯微云账号表（登录态个人盘：列目录/下载） */
+        private val MIGRATION_24_25 = object : Migration(24, 25) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS `weiyun_account` (`id` TEXT NOT NULL, `cookie` TEXT NOT NULL, `nickname` TEXT NOT NULL, `updatedAt` INTEGER NOT NULL, `isPrimary` INTEGER NOT NULL, `remark` TEXT NOT NULL, PRIMARY KEY(`id`))")
             }
         }
     }

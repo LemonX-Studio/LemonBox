@@ -167,6 +167,12 @@
     <string name="lg_quark_tutorial_2">2. 登入完成後會自動偵測登入；若未自動登入，請點右上角「儲存」</string>
     <string name="lg_quark_tutorial_3">3. 或點擊「貼上」圖示，手動輸入 Cookie（需含 __pus= 與 __puus=）</string>
     <string name="lg_quark_tutorial_4">4. Cookie 約 30 天有效，失效後需重新登入</string>
+    <string name="lg_weiyun_title">騰訊微雲登入</string>
+    <string name="lg_weiyun_tutorial_1">1. 在下方網頁用 QQ 或微信掃碼登入微雲</string>
+    <string name="lg_weiyun_tutorial_2">2. 登入完成後將自動偵測；若未自動登入，點右上角「儲存」</string>
+    <string name="lg_weiyun_tutorial_3">3. 或點擊貼上圖示，手動輸入 Cookie</string>
+    <string name="lg_weiyun_tutorial_4">4. Cookie 失效後需重新掃碼登入</string>
+    <string name="lg_weiyun_cookie_hint">貼上微雲 Cookie…</string>
     <string name="lg_quark_cookie_hint">從網頁登入狀態複製完整的 Cookie（需包含 __pus= 與 __puus=）</string>
     <string name="lg_quark_cookie_invalid">Cookie 無效，請檢查是否包含 __pus= 與 __puus=</string>
 

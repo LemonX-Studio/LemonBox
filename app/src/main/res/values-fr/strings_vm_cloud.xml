@@ -48,6 +48,8 @@
     <string name="vc_login_required_pan123">Veuillez d\'abord vous connecter à 123 Cloud</string>
     <string name="vc_login_required_pan123_spaced">Veuillez d\'abord vous connecter à 123 Cloud</string>
     <string name="vc_login_required_guangya">Veuillez d\'abord vous connecter à GuangYa Drive</string>
+    <string name="vc_login_required_weiyun">Veuillez vous connecter a Tencent Weiyun</string>
+    <string name="vc_weiyun_session_expired">Session Weiyun expiree, reconnectez-vous</string>
     <string name="vc_login_required_lanzou">Veuillez d\'abord vous connecter à Lanzou Cloud</string>
     <string name="vc_login_required_ilanzou">Veuillez d\'abord vous connecter à Lanzou Cloud Premium</string>
     <string name="vc_login_required_pan115">Veuillez d\'abord vous connecter à 115 Drive</string>

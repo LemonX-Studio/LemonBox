@@ -16,6 +16,8 @@
     <string name="csb_drive_avatar_guangya">G</string>
     <string name="csb_drive_avatar_ilanzou">LP</string>
     <string name="csb_drive_avatar_lanzou">L</string>
+    <string name="csb_drive_name_weiyun">Tencent Weiyun</string>
+    <string name="csb_drive_avatar_weiyun">W</string>
     <string name="csb_drive_github_configured">Token configured</string>
     <string name="csb_drive_github_config_prompt">Tap to configure token</string>
     <string name="csb_drive_hidden_drives_count">%1$d drives not signed in</string>

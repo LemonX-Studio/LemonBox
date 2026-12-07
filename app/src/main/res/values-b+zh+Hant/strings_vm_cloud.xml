@@ -48,6 +48,8 @@
     <string name="vc_login_required_pan123">請先登入123雲盤</string>
     <string name="vc_login_required_pan123_spaced">請先登入 123 雲盤</string>
     <string name="vc_login_required_guangya">請先登入光鴨雲盤</string>
+    <string name="vc_login_required_weiyun">請先登入騰訊微雲</string>
+    <string name="vc_weiyun_session_expired">微雲登入已失效，請重新登入</string>
     <string name="vc_login_required_lanzou">請先登入藍奏雲</string>
     <string name="vc_login_required_ilanzou">請先登入藍奏雲優享版</string>
     <string name="vc_login_required_pan115">請先登入115網盤</string>

@@ -40,6 +40,7 @@ enum class SharePlatform(@StringRes val displayNameRes: Int) {
     GUANGYA(R.string.platform_guangya),
     ILANZOU(R.string.platform_ilanzou),
     LANZOU(R.string.platform_lanzou),
+    WEIYUN(R.string.platform_weiyun),
     GITHUB(R.string.platform_github);
 
     /** 当前语言下的平台展示名 */
@@ -106,6 +107,9 @@ object ShareLinkParser {
     private val pwdInLanzouUrlRegex = Regex("""[?&](?:pwd|pass|passcode|password)=([A-Za-z0-9]+)""", RegexOption.IGNORE_CASE)
     private val pwdInUrlRegex = Regex("""[?&]pwd=([A-Za-z0-9]+)""")
     private val pwdInTextRegex = Regex("""(?:提取码|访问码|密码)[：:]\s*([A-Za-z0-9]{4,8})""")
+    // 腾讯微云分享链接：https://share.weiyun.com/{shareId}；shareId 为 [A-Za-z0-9_-]{4,40}
+    private val weiyunShareIdRegex =
+        Regex("""(?:^|[/.])share\.weiyun\.com/([A-Za-z0-9_-]{4,40})""", RegexOption.IGNORE_CASE)
 
     fun parse(text: String): ParsedShare? {
         val url = urlRegex.find(text.trim())?.value
@@ -190,6 +194,12 @@ object ShareLinkParser {
             val pwd = pwdInLanzouUrlRegex.find(url)?.groupValues?.getOrNull(1)
                 ?: pwdInTextRegex.find(text)?.groupValues?.getOrNull(1)
             return ParsedShare(shareId = sid, pwd = pwd, platform = SharePlatform.LANZOU)
+        }
+        // 腾讯微云分享链接：https://share.weiyun.com/{shareId}（提取码在 ?pwd= 或文案里）
+        weiyunShareIdRegex.find(url)?.groupValues?.getOrNull(1)?.let { sid ->
+            val pwd = pwdInUrlRegex.find(url)?.groupValues?.getOrNull(1)
+                ?: pwdInTextRegex.find(text)?.groupValues?.getOrNull(1)
+            return ParsedShare(shareId = sid, pwd = pwd, platform = SharePlatform.WEIYUN)
         }
         return null
     }

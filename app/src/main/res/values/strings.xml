@@ -268,6 +268,7 @@
     <string name="platform_guangya">光鸭云盘</string>
     <string name="platform_ilanzou">蓝奏云优享版</string>
     <string name="platform_lanzou">蓝奏云</string>
+    <string name="platform_weiyun">腾讯微云</string>
     <string name="platform_github">GitHub</string>
     <string name="snack_no_browser_link_copied">未找到可用浏览器，链接已复制</string>
     <string name="snack_gopeed_dir_updated">Gopeed 下载目录已更新：%1$s</string>

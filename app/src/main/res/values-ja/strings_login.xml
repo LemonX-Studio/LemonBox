@@ -167,6 +167,12 @@
     <string name="lg_quark_tutorial_2">2. ログインは自動で検出されます。自動で検出されない場合は右上の「保存」をタップします</string>
     <string name="lg_quark_tutorial_3">3. または「貼り付け」アイコンをタップして Cookie を手動入力します（__pus= と __puus= を含む必要があります）</string>
     <string name="lg_quark_tutorial_4">4. Cookie は約 30 日間有効です。失効したら再ログインしてください</string>
+    <string name="lg_weiyun_title">テンセントWeiyun ログイン</string>
+    <string name="lg_weiyun_tutorial_1">1. 下のページでQQまたはWeChatのQRコードをスキャン</string>
+    <string name="lg_weiyun_tutorial_2">2. ログインは自動検出されます。されない場合は「保存」をタップ</string>
+    <string name="lg_weiyun_tutorial_3">3. またはアイコンからCookieを手動入力</string>
+    <string name="lg_weiyun_tutorial_4">4. Cookie期限切れ時は再ログイン</string>
+    <string name="lg_weiyun_cookie_hint">Weiyun Cookieを貼り付け...</string>
     <string name="lg_quark_cookie_hint">ログイン状態のウェブページから完全な Cookie をコピーしてください（__pus= と __puus= を含む必要があります）</string>
     <string name="lg_quark_cookie_invalid">Cookie が無効です。__pus= と __puus= が含まれているか確認してください</string>
 

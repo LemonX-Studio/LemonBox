@@ -31,6 +31,7 @@
     <string name="rs_platform_guangya">Guangya Drive</string>
     <string name="rs_platform_ilanzou">Lanczou Youxiang</string>
     <string name="rs_platform_lanzou">Lanczou Drive</string>
+    <string name="rs_platform_weiyun">Tencent Weiyun</string>
     <string name="rs_platform_generic">Drive</string>
 
     <!-- Libellés courts des plateformes (tuiles des raccourcis d\'accueil) -->
@@ -40,6 +41,7 @@
     <string name="rs_short_guangya">Guangya</string>
     <string name="rs_short_ilanzou">Youxiang</string>
     <string name="rs_short_lanzou">Lanczou</string>
+    <string name="rs_short_weiyun">Weiyun</string>
 
     <!-- État analyse / transfert / téléchargement -->
     <string name="rs_login_required_save">Connectez-vous à %1$s pour transférer (les invités ne peuvent que parcourir la liste des fichiers)</string>

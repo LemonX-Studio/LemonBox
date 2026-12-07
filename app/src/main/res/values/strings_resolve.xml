@@ -32,6 +32,7 @@
     <string name="rs_platform_guangya">光鸭云盘</string>
     <string name="rs_platform_ilanzou">蓝奏云优享版</string>
     <string name="rs_platform_lanzou">蓝奏云</string>
+    <string name="rs_platform_weiyun">腾讯微云</string>
     <string name="rs_platform_generic">网盘</string>
 
     <!-- 平台短名（主页快捷方式色块） -->
@@ -41,6 +42,7 @@
     <string name="rs_short_guangya">光鸭</string>
     <string name="rs_short_ilanzou">优享</string>
     <string name="rs_short_lanzou">蓝奏</string>
+    <string name="rs_short_weiyun">微云</string>
 
     <!-- 解析/转存/下载状态 -->
     <string name="rs_login_required_save">转存需要先登录%1$s（未登录仅能浏览文件列表）</string>

@@ -113,6 +113,7 @@ import com.lemon.box.data.network.GitHubApi
 import com.lemon.box.data.network.GitHubLinkParser
 import com.lemon.box.data.network.GitHubTokenStore
 import com.lemon.box.data.network.GuangYaApi
+import com.lemon.box.data.network.WeiyunApi
 import com.lemon.box.data.network.ILanzouApi
 import com.lemon.box.data.network.LanzouApi
 import com.lemon.box.data.network.Pan115Api
@@ -130,6 +131,7 @@ import com.lemon.box.data.repository.C139AccountRepository
 import com.lemon.box.data.repository.C139ResolveRepository
 import com.lemon.box.data.repository.GuangYaAccountRepository
 import com.lemon.box.data.repository.GuangYaResolveRepository
+import com.lemon.box.data.repository.WeiyunResolveRepository
 import com.lemon.box.data.repository.ILanzouAccountRepository
 import com.lemon.box.data.repository.ILanzouResolveRepository
 import com.lemon.box.data.repository.LanzouAccountRepository
@@ -151,6 +153,11 @@ import com.lemon.box.ui.login.C139LoginScreen
 import com.lemon.box.ui.login.GuangYaLoginScreen
 import com.lemon.box.ui.login.ILanzouLoginScreen
 import com.lemon.box.ui.login.LanzouLoginScreen
+import com.lemon.box.ui.login.WeiyunLoginScreen
+import com.lemon.box.data.network.WeiyunPersonalApi
+import com.lemon.box.data.repository.WeiyunAccountRepository
+import com.lemon.box.ui.viewmodel.WeiyunAccountViewModel
+import com.lemon.box.ui.viewmodel.WeiyunCloudViewModel
 import com.lemon.box.ui.login.Pan115LoginScreen
 import com.lemon.box.ui.login.Pan123LoginScreen
 import com.lemon.box.ui.login.QuarkLoginScreen
@@ -294,6 +301,7 @@ fun MainScreen(
     var showGuangYaLogin by rememberSaveable { mutableStateOf(false) }
     var showILanzouLogin by rememberSaveable { mutableStateOf(false) }
     var showLanzouLogin by rememberSaveable { mutableStateOf(false) }
+    var showWeiyunLogin by rememberSaveable { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
     var showTheme by rememberSaveable { mutableStateOf(false) }
     var showLinkOpen by rememberSaveable { mutableStateOf(false) }
@@ -384,6 +392,8 @@ fun MainScreen(
     val pan123Api = remember { Pan123Api() }
     val pan115Api = remember { Pan115Api() }
     val guangyaApi = remember { GuangYaApi() }
+    val weiyunApi = remember { WeiyunApi() }
+    val weiyunPersonalApi = remember { WeiyunPersonalApi() }
     val ilanzouApi = remember { ILanzouApi() }
     val lanzouApi = remember { LanzouApi() }
     val db = remember { AppDatabase.get(context) }
@@ -421,6 +431,9 @@ fun MainScreen(
     val lanzouRepository = remember {
         LanzouAccountRepository(db.lanzouAccountDao(), lanzouApi)
     }
+    val weiyunAccountRepository = remember {
+        WeiyunAccountRepository(db.weiyunAccountDao(), weiyunPersonalApi)
+    }
     // 认证备份：打包/恢复各平台凭证（网盘 + 视频解析平台）
     val backupManager = remember {
         AuthBackupManager(
@@ -434,6 +447,7 @@ fun MainScreen(
             db.guangyaAccountDao(),
             db.ilanzouAccountDao(),
             db.lanzouAccountDao(),
+            db.weiyunAccountDao(),
             db.videoAccountDao()
         )
     }
@@ -529,6 +543,9 @@ fun MainScreen(
     val lanzouViewModel: LanzouAccountViewModel = viewModel(
         factory = LanzouAccountViewModel.Factory(lanzouRepository)
     )
+    val weiyunViewModel: WeiyunAccountViewModel = viewModel(
+        factory = WeiyunAccountViewModel.Factory(weiyunAccountRepository)
+    )
     // 多账号：账号列表 / 设主账号 / 改备注 / 退出 的统一入口
     // （这四件事对 10 个平台同构，见 AccountDirectory；平台专属的凭证读写仍在各平台仓库里）
     val multiAccountViewModel: MultiAccountViewModel = viewModel(
@@ -546,6 +563,7 @@ fun MainScreen(
     val guangyaLoginState = remember { guangyaRepository.observeAccount().map { it != null } }
     val ilanzouLoginState = remember { ilanzouRepository.observeAccount().map { it != null } }
     val lanzouLoginState = remember { lanzouRepository.observeAccount().map { it != null } }
+    val weiyunLoginState = remember { weiyunAccountRepository.observeAccount().map { it != null } }
     // 夸克云盘浏览：作为网盘 Tab 内容展示（非全屏），cookie 从数据库读取（避免 StateFlow 初始值为空的竞态）；
     // 下载前经 getFreshCookie 惰性刷新 __puus（修复 AlistGo/alist#830 下载 412）
     val quarkCloudViewModel: QuarkCloudViewModel = viewModel(
@@ -644,6 +662,14 @@ fun MainScreen(
         )
     )
     // 蓝奏云浏览：点击已登录的蓝奏云卡片打开（Cookie 从数据库读取）
+    val weiyunCloudViewModel: WeiyunCloudViewModel = viewModel(
+        factory = WeiyunCloudViewModel.Factory(
+            weiyunPersonalApi,
+            weiyunAccountRepository,
+            downloadManager,
+            weiyunLoginState
+        )
+    )
     val lanzouCloudViewModel: LanzouCloudViewModel = viewModel(
         factory = LanzouCloudViewModel.Factory(
             lanzouApi,
@@ -715,6 +741,9 @@ fun MainScreen(
     val lanzouResolveRepository = remember {
         LanzouResolveRepository(lanzouApi)
     }
+    val weiyunResolveRepository = remember {
+        WeiyunResolveRepository(weiyunApi)
+    }
     val ilanzouResolveRepository = remember {
         ILanzouResolveRepository(ilanzouApi, ilanzouRepository)
     }
@@ -744,6 +773,7 @@ fun MainScreen(
             ilanzouResolveRepository,
             lanzouRepository,
             lanzouResolveRepository,
+            weiyunResolveRepository,
             downloadManager,
             db.bookmarkDao(),
             githubApi,
@@ -773,6 +803,7 @@ fun MainScreen(
     val guangyaAccount by guangyaViewModel.guangyaAccount.collectAsState()
     val ilanzouAccount by ilanzouViewModel.ilanzouAccount.collectAsState()
     val lanzouAccount by lanzouViewModel.lanzouAccount.collectAsState()
+    val weiyunAccount by weiyunViewModel.weiyunAccount.collectAsState()
 
     // 解析页发起下载后，自动切换到「下载」Tab
     LaunchedEffect(resolveViewModel.downloadStarted) {
@@ -966,6 +997,19 @@ fun MainScreen(
                 ilanzouViewModel.cancelAddAccount()
             },
             onSaved = { showILanzouLogin = false }
+        )
+        return
+    }
+
+    // 腾讯微云登录页：全屏覆盖（WebView 扫码登录）
+    if (showWeiyunLogin) {
+        WeiyunLoginScreen(
+            viewModel = weiyunViewModel,
+            onBack = {
+                showWeiyunLogin = false
+                weiyunViewModel.cancelAddAccount()
+            },
+            onSaved = { showWeiyunLogin = false }
         )
         return
     }
@@ -1188,6 +1232,7 @@ fun MainScreen(
                                     guangyaAccount = guangyaAccount,
                                     ilanzouAccount = ilanzouAccount,
                                     lanzouAccount = lanzouAccount,
+                                    weiyunAccount = weiyunAccount,
                                     quarkCloudViewModel = quarkCloudViewModel,
                                     ucCloudViewModel = ucCloudViewModel,
                                     xunleiCloudViewModel = xunleiCloudViewModel,
@@ -1198,6 +1243,7 @@ fun MainScreen(
                                     guangyaCloudViewModel = guangyaCloudViewModel,
                                     ilanzouCloudViewModel = ilanzouCloudViewModel,
                                     lanzouCloudViewModel = lanzouCloudViewModel,
+                                    weiyunCloudViewModel = weiyunCloudViewModel,
                                     driveQuotaViewModel = driveQuotaViewModel,
                                     onQuarkLogin = { showQuarkLogin = true },
                                     // 「添加账号」：先给对应平台的账号 VM 打上「新增」标记，再打开它的登录页；
@@ -1247,6 +1293,9 @@ fun MainScreen(
                                             DownloadPlatform.LANZOU -> {
                                                 lanzouViewModel.beginAddAccount(); showLanzouLogin = true
                                             }
+                                            DownloadPlatform.WEIYUN -> {
+                                                weiyunViewModel.beginAddAccount(); showWeiyunLogin = true
+                                            }
                                         }
                                     },
                                     multiAccountViewModel = multiAccountViewModel,
@@ -1260,6 +1309,7 @@ fun MainScreen(
                                     onGuangYaLogin = { showGuangYaLogin = true },
                                     onILanzouLogin = { showILanzouLogin = true },
                                     onLanzouLogin = { showLanzouLogin = true },
+                                    onWeiyunLogin = { showWeiyunLogin = true },
                                     githubHasToken = githubHasTokenState,
                                     onGitHubTokenClick = { showGitHubTokenDialog = true },
                                     // 已配置 Token 点卡片主体：用 GET /user 取 login，经统一解析入口进入该账号仓库列表

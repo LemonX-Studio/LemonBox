@@ -48,6 +48,7 @@ class AccountDirectory(private val db: AppDatabase) {
         DownloadPlatform.GUANGYA -> db.guangyaAccountDao().observeAccounts()
         DownloadPlatform.ILANZOU -> db.ilanzouAccountDao().observeAccounts()
         DownloadPlatform.LANZOU -> db.lanzouAccountDao().observeAccounts()
+        DownloadPlatform.WEIYUN -> db.weiyunAccountDao().observeAccounts()
         else -> flowOf(emptyList())
     }
 
@@ -63,6 +64,7 @@ class AccountDirectory(private val db: AppDatabase) {
         DownloadPlatform.GUANGYA -> db.guangyaAccountDao().getAccounts()
         DownloadPlatform.ILANZOU -> db.ilanzouAccountDao().getAccounts()
         DownloadPlatform.LANZOU -> db.lanzouAccountDao().getAccounts()
+        DownloadPlatform.WEIYUN -> db.weiyunAccountDao().getAccounts()
         else -> emptyList()
     }
 
@@ -134,6 +136,10 @@ class AccountDirectory(private val db: AppDatabase) {
         }
 
         DownloadPlatform.LANZOU -> db.lanzouAccountDao().let { d ->
+            WriteOps({ d.setPrimary(it) }, { id, r -> d.updateRemark(id, r) }, { d.deleteById(it) })
+        }
+
+        DownloadPlatform.WEIYUN -> db.weiyunAccountDao().let { d ->
             WriteOps({ d.setPrimary(it) }, { id, r -> d.updateRemark(id, r) }, { d.deleteById(it) })
         }
 

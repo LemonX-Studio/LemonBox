@@ -31,6 +31,7 @@
     <string name="rs_platform_guangya">光鴨雲盤</string>
     <string name="rs_platform_ilanzou">藍奏雲優享版</string>
     <string name="rs_platform_lanzou">藍奏雲</string>
+    <string name="rs_platform_weiyun">騰訊微雲</string>
     <string name="rs_platform_generic">網盤</string>
 
     <!-- 平台短名（主頁捷徑色塊） -->
@@ -40,6 +41,7 @@
     <string name="rs_short_guangya">光鴨</string>
     <string name="rs_short_ilanzou">優享</string>
     <string name="rs_short_lanzou">藍奏</string>
+    <string name="rs_short_weiyun">微雲</string>
 
     <!-- 解析/轉存/下載狀態 -->
     <string name="rs_login_required_save">轉存需要先登入%1$s（未登入僅能瀏覽檔案清單）</string>

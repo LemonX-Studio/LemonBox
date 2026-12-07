@@ -167,6 +167,12 @@
     <string name="lg_quark_tutorial_2">2. Sign-in is detected automatically. If not, tap \"Save\" in the top-right corner</string>
     <string name="lg_quark_tutorial_3">3. Or tap the \"Paste\" icon to enter the Cookie manually (must include __pus= and __puus=)</string>
     <string name="lg_quark_tutorial_4">4. The Cookie is valid for about 30 days; sign in again once it expires</string>
+    <string name="lg_weiyun_title">Tencent Weiyun Login</string>
+    <string name="lg_weiyun_tutorial_1">1. Scan the QR code with QQ or WeChat in the web page below</string>
+    <string name="lg_weiyun_tutorial_2">2. Login is detected automatically; tap Save if not</string>
+    <string name="lg_weiyun_tutorial_3">3. Or tap the paste icon to enter Cookie manually</string>
+    <string name="lg_weiyun_tutorial_4">4. Re-login when Cookie expires</string>
+    <string name="lg_weiyun_cookie_hint">Paste Weiyun Cookie...</string>
     <string name="lg_quark_cookie_hint">Copy the full Cookie from the signed-in web session (must include __pus= and __puus=)</string>
     <string name="lg_quark_cookie_invalid">Invalid Cookie. Please check that it includes __pus= and __puus=</string>
 

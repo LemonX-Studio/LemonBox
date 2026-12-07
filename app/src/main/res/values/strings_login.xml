@@ -167,6 +167,12 @@
     <string name="lg_quark_tutorial_2">2. 登录完成后将自动检测登录；若未自动登录，点右上角「保存」</string>
     <string name="lg_quark_tutorial_3">3. 或点击「粘贴」图标，手动输入 Cookie（需含 __pus= 与 __puus=）</string>
     <string name="lg_quark_tutorial_4">4. Cookie 约 30 天有效，失效后需重新登录</string>
+    <string name="lg_weiyun_title">腾讯微云登录</string>
+    <string name="lg_weiyun_tutorial_1">1. 在下方网页中用 QQ 或微信扫码登录微云</string>
+    <string name="lg_weiyun_tutorial_2">2. 登录完成后将自动检测登录；若未自动登录，点右上角「保存」</string>
+    <string name="lg_weiyun_tutorial_3">3. 或点击「粘贴」图标，手动输入 Cookie</string>
+    <string name="lg_weiyun_tutorial_4">4. Cookie 失效后需重新扫码登录</string>
+    <string name="lg_weiyun_cookie_hint">粘贴微云 Cookie…</string>
     <string name="lg_quark_cookie_hint">从网页登录态复制完整的 Cookie（需包含 __pus= 与 __puus=）</string>
     <string name="lg_quark_cookie_invalid">Cookie 无效，请检查是否包含 __pus= 与 __puus=</string>
 

@@ -31,6 +31,7 @@
     <string name="rs_platform_guangya">光鴨ドライブ</string>
     <string name="rs_platform_ilanzou">藍奏雲優享版</string>
     <string name="rs_platform_lanzou">藍奏雲ドライブ</string>
+    <string name="rs_platform_weiyun">テンセントWeiyun</string>
     <string name="rs_platform_generic">ドライブ</string>
 
     <!-- プラットフォーム短縮名（ホームショートカットのタイル） -->
@@ -40,6 +41,7 @@
     <string name="rs_short_guangya">光鴨</string>
     <string name="rs_short_ilanzou">優享</string>
     <string name="rs_short_lanzou">藍奏</string>
+    <string name="rs_short_weiyun">Weiyun</string>
 
     <!-- 解析/転送/ダウンロード状態 -->
     <string name="rs_login_required_save">%1$sにログインすると転送できます（未ログインではファイル一覧の閲覧のみ可能）</string>

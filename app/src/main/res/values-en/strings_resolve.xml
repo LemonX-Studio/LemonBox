@@ -31,6 +31,7 @@
     <string name="rs_platform_guangya">Guangya Drive</string>
     <string name="rs_platform_ilanzou">Lanczou Youxiang</string>
     <string name="rs_platform_lanzou">Lanczou Drive</string>
+    <string name="rs_platform_weiyun">Tencent Weiyun</string>
     <string name="rs_platform_generic">Drive</string>
 
     <!-- Platform short labels (home shortcut tiles) -->
@@ -40,6 +41,7 @@
     <string name="rs_short_guangya">Guangya</string>
     <string name="rs_short_ilanzou">Youxiang</string>
     <string name="rs_short_lanzou">Lanczou</string>
+    <string name="rs_short_weiyun">Weiyun</string>
 
     <!-- Resolve / transfer / download status -->
     <string name="rs_login_required_save">Sign in to %1$s to save files (guests can only browse the file list)</string>

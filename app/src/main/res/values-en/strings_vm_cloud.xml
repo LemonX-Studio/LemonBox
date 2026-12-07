@@ -48,6 +48,8 @@
     <string name="vc_login_required_pan123">Please sign in to 123 Cloud first</string>
     <string name="vc_login_required_pan123_spaced">Please sign in to 123 Cloud first</string>
     <string name="vc_login_required_guangya">Please sign in to GuangYa Drive first</string>
+    <string name="vc_login_required_weiyun">Please login to Tencent Weiyun first</string>
+    <string name="vc_weiyun_session_expired">Weiyun login expired, please login again</string>
     <string name="vc_login_required_lanzou">Please sign in to Lanzou Cloud first</string>
     <string name="vc_login_required_ilanzou">Please sign in to Lanzou Cloud Premium first</string>
     <string name="vc_login_required_pan115">Please sign in to 115 Drive first</string>

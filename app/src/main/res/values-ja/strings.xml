@@ -232,6 +232,7 @@
     <string name="platform_guangya">光鴨ドライブ</string>
     <string name="platform_ilanzou">藍奏雲優享版</string>
     <string name="platform_lanzou">藍奏雲ドライブ</string>
+    <string name="platform_weiyun">テンセントWeiyun</string>
     <string name="platform_github">GitHub</string>
     <string name="snack_no_browser_link_copied">利用できるブラウザが見つからないため、リンクをコピーしました</string>
     <string name="snack_gopeed_dir_updated">Gopeed のダウンロード先を更新しました：%1$s</string>
